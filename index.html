@@ -230,6 +230,9 @@ h1, p, figure { margin: 0; }
 }
 .scene {
   --art-size: calc(min(45vw, 55svh, 34rem) * .7);
+  --label-color: #f3dfc8;
+  --label-hover: #fff5e8;
+  --annotation-line: #cba67a85;
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
@@ -238,8 +241,21 @@ h1, p, figure { margin: 0; }
   overflow: clip;
   background:
     radial-gradient(ellipse min(55vw, 39rem) min(34svh, 19rem) at 50% 51%,
-      #34241cbd, #20171451 54%, transparent 100%),
-    radial-gradient(ellipse at 50% 46%, #171616, #0e0e10 64%, #08080a);
+      #2d211bb0, #20171442 56%, transparent),
+    radial-gradient(ellipse at 50% 46%, #171516, #0e0e10 62%, #08080a);
+}
+.scene:is([data-background="light"], [data-background="dark"]) {
+  background: radial-gradient(ellipse at 50% 50%, #a66c3821, transparent 58%), var(--custom-background);
+}
+.scene[data-background="light"] {
+  --label-color: #150e0a;
+  --label-hover: #553017;
+  --annotation-line: #5a311bae;
+  --accent: #77451f;
+}
+.scene[data-background="photo"] {
+  background: radial-gradient(ellipse at 50% 50%, #120c0aa1, #0b0808b8),
+    var(--custom-background) center / cover no-repeat;
 }
 .duet {
   position: relative;
@@ -319,32 +335,49 @@ h1, p, figure { margin: 0; }
   filter: blur(4px);
 }
 .cat-dialog {
-  --bubble-border: #9e7048;
+  --accent: #e0b587;
   position: absolute;
   z-index: 6;
-  right: 54%;
-  bottom: calc(100% + .625rem);
-  width: clamp(7.5rem, 38vw, 14rem);
-  padding: .75rem 2.5rem .75rem .875rem;
-  color: #ffe8cd;
-  background: linear-gradient(145deg, #2c201a, #201814 80%);
-  border: 1px solid var(--bubble-border);
-  border-radius: 1rem;
-  box-shadow: 0 .7rem 1.8rem #08050466;
+  isolation: isolate;
+  right: 61%;
+  bottom: calc(100% + .875rem);
+  width: clamp(7.25rem, 38.4vw, 13rem);
+  padding: 1.85rem 1.15rem 1.12rem;
+  color: #f3dfc8;
+  text-align: center;
 }
 .cat-dialog[hidden] { display: none; }
+.cat-dialog:focus { outline: none; }
+.cat-cloud {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 .4rem .7rem #08050480);
+  pointer-events: none;
+}
+.cat-dialog::before,
 .cat-dialog::after {
   content: "";
   position: absolute;
-  right: 1.4rem;
-  bottom: -.36rem;
-  width: .7rem;
-  height: .7rem;
-  transform: rotate(45deg) skewX(12deg);
-  border: solid var(--bubble-border);
-  border-width: 0 1px 1px 0;
-  background: #201814;
+  border: 1px solid #936d4c;
+  border-radius: 50%;
+  background: #251c19;
   pointer-events: none;
+}
+.cat-dialog::before {
+  right: 14%;
+  bottom: -.25rem;
+  width: .43rem;
+  height: .36rem;
+}
+.cat-dialog::after {
+  right: 9%;
+  bottom: -.57rem;
+  width: .27rem;
+  height: .24rem;
 }
 .cat-message {
   max-height: min(8rem, 22svh);
@@ -352,21 +385,21 @@ h1, p, figure { margin: 0; }
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
   white-space: pre-wrap;
-  font-size: 1rem;
-  line-height: 1.55;
+  font-size: clamp(.8125rem, 1.15vw, .9rem);
+  line-height: 1.5;
 }
 .cat-close {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: .12rem;
+  right: .22rem;
   width: 44px;
   height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #e1b98e;
-  font: 1.25rem/1 var(--sans);
+  color: #d8b48e;
+  font: .875rem/1 var(--sans);
   cursor: pointer;
 }
 .cat-close:hover { color: #fff5e5; }
@@ -374,46 +407,41 @@ h1, p, figure { margin: 0; }
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.scene .pin { width: .66rem; height: .66rem; }
-.scene .pin::before { inset: 2.5px; }
+.scene .pin { width: .58rem; height: .58rem; }
+.scene .pin::before { inset: 2px; }
+.scene .pin-reading { --label-rise: 3.1rem; }
+.scene .pin-rehearsal { --label-rise: .3rem; }
 .leader {
   position: absolute;
   z-index: 3;
   bottom: calc(100% - var(--pin-y));
   left: var(--pin-x);
-  width: var(--leader-width);
-  height: calc(var(--pin-y) + var(--leader-rise));
+  width: 1px;
+  height: calc(var(--pin-y) + var(--label-rise));
+  translate: -50% 0;
   pointer-events: none;
-  border-inline-start: 1px solid #edbb8077;
-}
-.leader.pin-reading {
-  --leader-rise: 3.3rem;
-  --leader-width: calc(var(--rehearsal-x) - var(--reading-x));
-  border-block-start: 1px solid #edbb8077;
-}
-.leader.pin-rehearsal {
-  --leader-rise: .35rem;
-  --leader-width: 0px;
+  background: var(--annotation-line);
 }
 .entry-label {
   position: absolute;
   z-index: 4;
-  left: var(--rehearsal-x);
+  left: var(--pin-x);
+  bottom: calc(100% + var(--label-rise));
   translate: -50% 0;
   min-height: 44px;
   display: grid;
   align-items: center;
   padding: .25rem .42rem;
   white-space: nowrap;
+  color: var(--label-color);
   font-family: var(--serif);
-  font-size: clamp(.94rem, 1.6vw, 1.14rem);
-  font-weight: 600;
+  font-size: clamp(.8125rem, 1.15vw, .92rem);
+  font-weight: 500;
   line-height: 1.2;
   letter-spacing: .04em;
 }
-.entry-label.pin-reading { bottom: calc(100% + 3.3rem); }
-.entry-label.pin-rehearsal { bottom: calc(100% + .35rem); }
-.entry-label:is(:hover, :focus-visible) { color: #fff7ed; }
+.entry-label:is(:hover, :focus-visible) { color: var(--label-hover); }
+.entry-label:focus-visible { outline-width: 1px; outline-offset: 1px; }
 
 @media (max-width: 700px) {
   .scene { --art-size: calc(min(75vw, 54svh, 28rem) * .7); }
@@ -435,6 +463,24 @@ h1, p, figure { margin: 0; }
       </button>
       <div class="cat-dialog" id="cat-dialog" role="dialog" aria-label="小猫的留言"
            aria-describedby="cat-message" tabindex="-1" hidden>
+        <svg class="cat-cloud" viewBox="0 0 232 108" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="cloud-surface" x2=".7" y2="1">
+              <stop stop-color="#332620"/>
+              <stop offset="1" stop-color="#1d1716"/>
+            </linearGradient>
+            <linearGradient id="cloud-edge" x2=".85" y2="1">
+              <stop stop-color="#b99469"/>
+              <stop offset="1" stop-color="#79563d"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#cloud-surface)" stroke="url(#cloud-edge)" vector-effect="non-scaling-stroke"
+                d="M4 72C4 57 16 44 34 42C35 26 49 14 66 14C75 14 83 17 90 23
+                   C99 11 112 5 127 6C144 7 159 16 165 29C172 26 181 26 189 29
+                   C201 34 207 44 207 54C220 58 228 68 228 80C228 96 215 102 196 102
+                   C177 102 166 99 156 98C140 104 122 103 108 101
+                   C92 105 77 104 63 99C44 100 34 102 22 97C10 93 4 84 4 72Z"/>
+        </svg>
         <p class="cat-message" id="cat-message" tabindex="0" aria-live="polite">你好呀，欢迎来到 Nuoio。</p>
         <button class="cat-close" type="button" aria-label="关闭小猫的留言">×</button>
       </div>
@@ -515,21 +561,56 @@ h1, p, figure { margin: 0; }
       }
     });
 
-    async function loadCatMessage() {
-      if (location.protocol === 'file:') return;
+    async function readSiteText(path) {
+      if (location.protocol === 'file:') return '';
 
       try {
-        const response = await fetch('./cat-message.txt', { cache: 'no-store' });
-        if (!response.ok) return;
-
-        const message = (await response.text()).trim();
-        if (message) catMessage.textContent = message;
+        const response = await fetch(path, { cache: 'no-store' });
+        return response.ok ? (await response.text()).trim() : '';
       } catch {
-        // The default message is available even when the text file cannot load.
+        return '';
       }
     }
 
-    loadCatMessage();
+    readSiteText('./cat-message.txt').then((message) => {
+      if (message) catMessage.textContent = message;
+    });
+
+    async function loadSceneBackground() {
+      const settings = await readSiteText('./site-background.txt');
+      const value = settings.split(/\r?\n/, 1)[0].trim();
+      const scene = document.querySelector('.scene');
+
+      if (/^#[0-9a-f]{6}$/i.test(value)) {
+        const [red, green, blue] = value.slice(1).match(/../g).map((hex) => {
+          const channel = parseInt(hex, 16) / 255;
+          return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+        });
+        const luminance = .2126 * red + .7152 * green + .0722 * blue;
+        scene.style.setProperty('--custom-background', value);
+        scene.dataset.background = luminance > .18 ? 'light' : 'dark';
+        return;
+      }
+
+      const isWebImage = /^https:\/\/\S+$/i.test(value);
+      const isLocalImage = /^[\w.-]+\.(?:avif|gif|jpe?g|png|webp)$/i.test(value);
+      if (!isWebImage && !isLocalImage) return;
+
+      let imageUrl;
+      try {
+        imageUrl = new URL(value, location.href);
+      } catch {
+        return;
+      }
+      const image = new Image();
+      image.addEventListener('load', () => {
+        scene.style.setProperty('--custom-background', `url(${JSON.stringify(imageUrl.href)})`);
+        scene.dataset.background = 'photo';
+      }, { once: true });
+      image.src = imageUrl.href;
+    }
+
+    loadSceneBackground();
 
     const root = document.documentElement;
     if (root.classList.contains('carve-pending')) {
